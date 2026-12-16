@@ -111,6 +111,12 @@ const V = {
   ham: vl('ham', 'Ham in plakjes', '8 plakjes', ['ham'], 'ham', ['boterham', 'burger'], 'vw'),
 };
 
+// Geschat gewicht (gram) van de benodigde hoeveelheid, om te rekenen met verpakkingen in gram
+const GRAM = [[I.ui, 200], [I.paprika, 300], [G.witlof, 1000], [V.gehaktballen, 500], [V.slavinken, 400],
+  [V.hamburgers, 450], [V.schnitzel, 500], [V.speklappen, 500], [V.karbonade, 600], [V.kippenbouten, 1000],
+  [V.worst, 500], [V.rookworst, 550], [V.ham, 150]];
+for (const [x, g] of GRAM) x.g = g;
+
 const GERECHTEN = [
   // Pasta
   { id: 'p-bolognese', type: 'P', naam: 'Spaghetti bolognese', hoofd: 'gehakt', ingr: [I.spaghetti, I.gehakt, I.tomatensaus, I.ui, I.kaas] },
@@ -255,14 +261,88 @@ export function wisselDag(dagen, i, offers, seed) {
   return { type: dag.type, id: k.g.id, vlees: k.vlees, gehad: [...gehad, k.g.id] };
 }
 
-// Naam en ingrediënten (met aanbiedingen) van een gekozen dag
-export function details(dag, offers) {
+/* ---------- Prijzen (schatting) ---------- */
+// Hoeveelheid uit een tekst halen: "1,25 kg" -> 1250 g, "(2 x 125 g)" -> 250 g, "per kilo" -> 1000 g, "(bakje 4 st.)" -> 4 st
+function eenheid(n, u) {
+  if (u === 'kg' || u === 'kilo') return { n: n * 1000, u: 'g' };
+  if (u === 'g' || u === 'gram') return { n, u: 'g' };
+  if (u === 'l' || u === 'liter') return { n: n * 1000, u: 'ml' };
+  if (u === 'cl') return { n: n * 10, u: 'ml' };
+  if (u === 'ml') return { n, u: 'ml' };
+  return { n, u: 'st' };
+}
+export function hoeveelheid(s) {
+  const t = norm(s).replace(/(\d),(\d)/g, '$1.$2');
+  let m = t.match(/(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*(kg|g|ml|cl|l)\b/);
+  if (m) return eenheid(+m[1] * +m[2], m[3]);
+  if (/per\s*(kilo|kg)\b/.test(t)) return { n: 1000, u: 'g' };
+  if ((m = t.match(/per\s*(\d+)\s*g\b/))) return { n: +m[1], u: 'g' };
+  if (/per\s*(stuk|bos|krop)\b/.test(t)) return { n: 1, u: 'st' };
+  m = t.match(/(\d+(?:\.\d+)?)\s*(?:[-–/]\s*\d+(?:\.\d+)?\s*)?(kg|kilo|gram|g|ml|cl|liter|l|stuks|stuk|st)\b/);
+  return m && +m[1] > 0 ? eenheid(+m[1], m[2]) : null;
+}
+// Hoeveel verpakkingen (pak) je nodig hebt voor de benodigde hoeveelheid van ingrediënt x
+function verhouding(x, pakTekst) {
+  const pak = hoeveelheid(pakTekst);
+  const nodig = hoeveelheid(x.hoeveel);
+  // vlees per stuk zonder verpakkingsgrootte (bv. rookworst): prijs geldt per stuk
+  if (!pak) return nodig?.u === 'st' && x.g ? nodig.n : null;
+  if (nodig && nodig.u === pak.u) return nodig.n / pak.n;
+  if (x.g && pak.u === 'g') return x.g / pak.n;
+  return null;
+}
+// Kortingsfactor uit de actietekst
+function factor(t) {
+  let m;
+  if ((m = t.match(/(\d+)\s*\+\s*(\d+)\s*gratis/))) return +m[1] / (+m[1] + +m[2]);
+  if (/2e\s*(artikel\s*)?gratis/.test(t)) return 0.5;
+  if (/2e\s*halve\s*prijs/.test(t)) return 0.75;
+  if ((m = t.match(/(\d+)\s*%/))) return 1 - +m[1] / 100;
+  return null;
+}
+// Gewone prijs (richtprijs) van de benodigde hoeveelheid
+function richtPrijs(x, richt) {
+  const r = richt?.[x.naam];
+  if (!r) return null;
+  if (r.nodig === x.hoeveel && typeof r.prijs === 'number') return r.prijs;
+  const v = typeof r.pakprijs === 'number' ? verhouding(x, r.pak) : null;
+  if (v) return r.pakprijs * v;
+  return typeof r.prijs === 'number' ? r.prijs : null;
+}
+// Prijs van de benodigde hoeveelheid met deze aanbieding
+function aanbPrijs(a, x, r) {
+  const t = norm(a.actie).replace(/(\d),(\d)/g, '$1.$2');
+  const f = factor(t);
+  let pak = null;
+  const m = t.match(/(\d+)\s*voor\s*(?:€\s*)?(\d+(?:\.\d+)?)/);
+  if (m) pak = +m[2] / +m[1];
+  else if (typeof a.prijs === 'number') pak = /korting/.test(t) ? a.prijs : a.prijs * (f ?? 1);
+  else if (typeof a.normaal === 'number' && f != null) pak = a.normaal * f;
+  if (pak != null) {
+    const p = pak * (verhouding(x, a.product) ?? 1);
+    return r != null ? Math.min(p, r) : p; // een aanbieding is nooit duurder dan de gewone prijs
+  }
+  return r != null && f != null ? r * f : null;
+}
+
+// Naam, ingrediënten (met aanbiedingen en geschatte prijs) en totaal van een gekozen dag
+export function details(dag, offers, richt = {}) {
   const g = PER_ID[dag?.id];
   if (!g) return null;
   const vlees = g.type === 'A' ? (V[dag.vlees] ? dag.vlees : g.vlees[0]) : null;
-  const ingr = ingrVan(g, vlees).map((x) => ({ naam: x.naam, hoeveel: x.hoeveel, aanb: zoekAanb(x, offers) }));
+  const ingr = ingrVan(g, vlees).map((x) => {
+    const aanb = zoekAanb(x, offers);
+    const r = richtPrijs(x, richt);
+    let prijs = aanb[0] ? aanbPrijs(aanb[0], x, r) : null;
+    let bron = prijs != null ? 'aanb' : null;
+    if (prijs == null && r != null) { prijs = r; bron = 'richt'; }
+    if (prijs != null) prijs = Math.round(prijs * 100) / 100;
+    return { naam: x.naam, hoeveel: x.hoeveel, aanb, prijs, bron };
+  });
+  const totaal = ingr.reduce((s, x) => s + (x.prijs ?? 0), 0);
+  const zonderPrijs = ingr.filter((x) => x.prijs == null).map((x) => x.naam);
   const naam = g.naam.replace('{v}', vlees ? V[vlees].kort : '');
-  return { type: g.type, naam, ingr };
+  return { type: g.type, naam, ingr, totaal, zonderPrijs };
 }
 
 /* ---------- Weken ---------- */

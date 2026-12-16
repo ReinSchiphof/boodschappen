@@ -1,7 +1,7 @@
 import { firebaseConfig } from './firebase-config.js';
 import { TYPES, maakWeek, wisselDag, details, maandagVan, isoWeek } from './menu.js';
 
-const VERSIE = '1.2';
+const VERSIE = '1.3';
 const WINKELS = ['Albert Heijn', 'Poiesz', 'Lidl', 'ALDI', 'Jumbo', 'Spar', 'Makro'];
 const STD_SIGNAAL = 'calvé pindakaas, leverpastei, de ruijter';
 // Afdelingen: categorie in aanbiedingen.json -> icoon en korte naam
@@ -126,6 +126,14 @@ async function laadAanbiedingen() {
     state.aanb = { winkels: [] };
   }
   state.offers = alleAanb().map((a) => ({ ...a, n: norm(a.product) }));
+  try {
+    const r = await fetch('data/richtprijzen.json', { cache: 'no-cache' });
+    const j = await r.json();
+    state.richt = j.items || {};
+    state.richtInfo = j;
+  } catch {
+    state.richt = {};
+  }
   renderAanbiedingen();
   render();
   renderMenu();
@@ -150,7 +158,7 @@ function actieTekst(a) {
 }
 
 /* ---------- Lijst ---------- */
-function voegToe({ naam, aantal = '', winkel = '', actie = null }, stil = false) {
+function voegToe({ naam, aantal = '', winkel = '', actie = null, voor = null }, stil = false) {
   naam = naam.trim();
   if (!naam) return;
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -158,6 +166,7 @@ function voegToe({ naam, aantal = '', winkel = '', actie = null }, stil = false)
     id, naam, aantal: aantal.trim(), winkel, gedaan: false,
     door: localStorage.getItem('naam') || '', ts: Date.now(),
     ...(actie ? { actie } : {}),
+    ...(voor ? { voor } : {}),
   });
   if (!stil) melding(`"${naam}" staat op de lijst`);
 }
@@ -165,6 +174,7 @@ function voegToe({ naam, aantal = '', winkel = '', actie = null }, stil = false)
 function itemHtml(it) {
   const extra = [];
   if (it.aantal) extra.push(esc(it.aantal));
+  if (it.voor) extra.push('🍽️ ' + esc(it.voor));
   if (it.door) extra.push('door ' + esc(it.door));
   let actie = '';
   if (it.actie) actie = `<div class="actie">🏷️ ${esc(it.actie)}</div>`;
@@ -305,27 +315,42 @@ function offerTekst(a) {
 
 function menuOpLijst(idxs) {
   const m = state.menu; if (!m) return;
-  const open = new Set(Object.values(state.items || {}).filter((i) => !i.gedaan).map((i) => norm(i.naam)));
   const nodig = new Map();
   for (const i of idxs) {
-    const d = details(m.dagen[i], state.offers); if (!d) continue;
+    const d = details(m.dagen[i], state.offers, state.richt); if (!d) continue;
     const dag = DAGEN[i].slice(0, 2).toLowerCase();
     for (const x of d.ingr) {
-      const e = nodig.get(x.naam) || { x, delen: [] };
+      const e = nodig.get(x.naam) || { x, delen: [], voor: [] };
       e.delen.push(idxs.length > 1 ? `${x.hoeveel} (${dag})` : x.hoeveel);
+      e.voor.push(`${dag}: ${d.naam}`);
       nodig.set(x.naam, e);
     }
   }
-  let nieuw = 0, al = 0;
-  for (const [naam, { x, delen }] of nodig) {
-    if (open.has(norm(naam))) { al++; continue; }
+  let nieuw = 0, aangevuld = 0, al = 0;
+  for (const [naam, { x, delen, voor }] of nodig) {
+    const bestaand = Object.values(state.items || {}).find((i) => !i.gedaan && norm(i.naam) === norm(naam));
+    if (bestaand) {
+      // Staat er al op (bv. voor een andere dag): koppel deze dag eraan, zodat je ziet waarvoor het is
+      const nieuweVoor = voor.filter((v) => !(bestaand.voor || '').includes(v));
+      if (!nieuweVoor.length) { al++; continue; }
+      const nieuweDelen = delen.filter((_, k) => !(bestaand.voor || '').includes(voor[k]));
+      opslag.update(bestaand.id, {
+        voor: [bestaand.voor, ...nieuweVoor].filter(Boolean).join(' · '),
+        ...(bestaand.voor ? { aantal: [bestaand.aantal, ...nieuweDelen].filter(Boolean).join(' + ') } : {}),
+      });
+      aangevuld++;
+      continue;
+    }
     const a = x.aanb[0];
-    voegToe({ naam, aantal: delen.join(' + '), winkel: a?.winkel || '', actie: a ? offerTekst(a) : null }, true);
+    voegToe({ naam, aantal: delen.join(' + '), winkel: a?.winkel || '', actie: a ? offerTekst(a) : null, voor: voor.join(' · ') }, true);
     nieuw++;
   }
-  melding(nieuw
-    ? `${nieuw} boodschap${nieuw === 1 ? '' : 'pen'} op de lijst gezet${al ? ` (${al} stond${al === 1 ? '' : 'en'} er al op)` : ''}`
-    : 'Alles staat al op de lijst');
+  const delenTekst = [
+    nieuw && `${nieuw} boodschap${nieuw === 1 ? '' : 'pen'} op de lijst gezet`,
+    aangevuld && `${aangevuld} aangevuld`,
+    al && `${al} stond${al === 1 ? '' : 'en'} er al op`,
+  ].filter(Boolean);
+  melding(nieuw || aangevuld ? delenTekst.join(', ') : 'Alles staat al op de lijst');
   renderMenu();
 }
 
@@ -338,40 +363,78 @@ function renderMenu() {
   if (!m) return;
   const ma = dagDatum(m, 0), zo = dagDatum(m, 6);
   const heeftAanb = state.offers.length > 0;
-  $('#menu-kop').innerHTML = `<b>Week ${esc(m.week)}</b> · ${datumKort(ma)} – ${datumKort(zo)}<br>`
+  const alleDagen = m.dagen.map((dag) => details(dag, state.offers, state.richt));
+  const weekTotaal = alleDagen.reduce((s, d) => s + (d?.totaal || 0), 0);
+  const peil = state.richtInfo?.peildatum ? ` (${esc(state.richtInfo.peildatum)})` : '';
+  $('#menu-kop').innerHTML = `<b>Week ${esc(m.week)}</b> · ${datumKort(ma)} – ${datumKort(zo)}`
+    + (weekTotaal ? ` · hele week <b>± ${euro(weekTotaal)}</b>` : '') + '<br>'
     + (heeftAanb
       ? 'Voorstel op basis van de aanbiedingen: 1 à 2× pasta, 1 à 2× rijst, bami of wraps, de andere dagen aardappelen met groente en vlees. Tik op ↻ voor een ander gerecht.'
-      : 'Er zijn deze week nog geen aanbiedingen, dus dit voorstel houdt daar nog geen rekening mee.');
+      : 'Er zijn deze week nog geen aanbiedingen, dus dit voorstel houdt daar nog geen rekening mee.')
+    + `<br><span class="prijs-uitleg">Prijzen zijn een schatting voor de benodigde hoeveelheid: <span class="p-aanb">oranje</span> = met aanbieding, <span class="p-richt">grijs</span> = gewone prijs${peil}.</span>`;
 
-  const opLijst = new Set(Object.values(state.items || {}).filter((i) => !i.gedaan).map((i) => norm(i.naam)));
+  const items = Object.values(state.items || {});
+  let dagenOpLijst = 0;
   lijstEl.innerHTML = m.dagen.map((dag, i) => {
-    const d = details(dag, state.offers);
+    const d = alleDagen[i];
     if (!d) return '';
     const t = TYPES[d.type];
     const inAanb = d.ingr.filter((x) => x.aanb.length).length;
-    const alles = d.ingr.every((x) => opLijst.has(norm(x.naam)));
-    const rijen = d.ingr.map((x) => {
+    // Per ingrediënt: staat het voor deze dag op de lijst (open) of al in het mandje (gekocht)?
+    const sleutel = `${DAGEN[i].slice(0, 2).toLowerCase()}: ${d.naam}`;
+    const status = (x) => {
+      const its = items.filter((it) => norm(it.naam) === norm(x.naam) && (it.voor || '').includes(sleutel));
+      return its.some((it) => !it.gedaan) ? 'op' : its.length ? 'gekocht' : '';
+    };
+    const st = d.ingr.map(status);
+    const nOp = st.filter(Boolean).length;
+    const dagStatus = nOp === d.ingr.length ? (st.every((s) => s === 'gekocht') ? 'gekocht' : 'op') : nOp ? 'deels' : '';
+    if (dagStatus === 'op' || dagStatus === 'gekocht') dagenOpLijst++;
+    const statusRegel = {
+      op: '<div class="dag-status">🛒 Staat op de boodschappenlijst</div>',
+      gekocht: '<div class="dag-status">✓ Alles gekocht</div>',
+      deels: `<div class="dag-status deels">🛒 ${nOp} van ${d.ingr.length} op de boodschappenlijst</div>`,
+    }[dagStatus] || '';
+    const knop = {
+      op: `<button class="knop licht dag-op-lijst klaar">✓ Staat op de boodschappenlijst</button>`,
+      gekocht: `<button class="knop licht dag-op-lijst klaar">✓ Alles gekocht</button>`,
+      deels: `<button class="knop dag-op-lijst">🛒 Ontbrekende ${d.ingr.length - nOp} op de lijst</button>`,
+    }[dagStatus] || `<button class="knop dag-op-lijst">🛒 Boodschappen voor ${DAGEN[i].toLowerCase()} op de lijst</button>`;
+    const rijen = d.ingr.map((x, k) => {
       const a = x.aanb[0];
       const ook = [...new Set(x.aanb.slice(1).map((o) => o.winkel))].filter((w) => w !== a?.winkel);
       const aanb = a
         ? `<div class="ingr-aanb">🏷️ <b>${esc(a.winkel)}</b>: ${esc(actieTekst(a) || 'in de aanbieding')} <span class="klein">· ${esc(a.product)}</span>${ook.length ? `<span class="klein"> · ook bij ${esc(ook.join(', '))}</span>` : ''}</div>`
         : '';
-      const vink = opLijst.has(norm(x.naam)) ? ' <span class="op-lijst-vink" title="Staat op de lijst">✓</span>' : '';
-      return `<div class="ingr-rij"><div><b>${esc(x.naam)}</b> <span class="klein">${esc(x.hoeveel)}</span>${vink}</div>${aanb}</div>`;
+      const vink = st[k] === 'op' ? ' <span class="op-lijst-vink">✓ op lijst</span>'
+        : st[k] === 'gekocht' ? ' <span class="op-lijst-vink">✓ gekocht</span>' : '';
+      const prijs = x.prijs != null
+        ? `<span class="ingr-prijs p-${x.bron}" title="${x.bron === 'aanb' ? 'Met aanbieding' : 'Gewone prijs'}">${euro(x.prijs)}</span>`
+        : '<span class="ingr-prijs p-geen" title="Geen prijs bekend">–</span>';
+      return `<div class="ingr-rij"><div class="ingr-wat"><div><b>${esc(x.naam)}</b> <span class="klein">${esc(x.hoeveel)}</span>${vink}</div>${aanb}</div>${prijs}</div>`;
     }).join('');
-    return `<details class="dag" data-i="${i}" ${state.menuOpen.has(i) ? 'open' : ''}>
+    const totaal = d.totaal
+      ? `<div class="dag-totaal" title="Geschatte kosten">± ${euro(d.totaal)}${d.zonderPrijs.length ? '<small>+?</small>' : ''}</div>`
+      : '';
+    return `<details class="dag ${dagStatus ? 'st-' + dagStatus : ''}" data-i="${i}" ${state.menuOpen.has(i) ? 'open' : ''}>
       <summary>
         <div class="dag-wat">
           <div class="dagnaam">${DAGEN[i]} ${datumKort(dagDatum(m, i))} · <span title="${esc(t.naam)}">${t.icoon} ${esc(t.kort)}</span></div>
           <div class="gerecht">${esc(d.naam)}</div>
-          <div class="dag-aanb">${inAanb ? `🏷️ ${inAanb} van ${d.ingr.length} ingrediënten in de aanbieding` : 'Geen ingrediënten in de aanbieding'}${alles ? ' · ✓ op de lijst' : ''}</div>
+          <div class="dag-aanb">${inAanb ? `🏷️ ${inAanb} van ${d.ingr.length} ingrediënten in de aanbieding` : 'Geen ingrediënten in de aanbieding'}</div>
+          ${statusRegel}
         </div>
+        ${totaal}
         <button class="wissel" aria-label="Ander gerecht voor ${DAGEN[i]}" title="Ander gerecht">↻</button>
       </summary>
-      <div class="ingr">${rijen}</div>
-      <button class="knop licht dag-op-lijst">🛒 Boodschappen voor ${DAGEN[i].toLowerCase()} op de lijst</button>
+      <div class="ingr">${rijen}
+        <div class="ingr-rij ingr-som"><div class="ingr-wat"><b>Totaal</b>${d.zonderPrijs.length ? ` <span class="klein">(zonder prijs: ${esc(d.zonderPrijs.join(', '))})</span>` : ''}</div><span class="ingr-prijs">± ${euro(d.totaal)}</span></div>
+      </div>
+      ${knop}
     </details>`;
   }).join('');
+  $('#menu-alles').textContent = dagenOpLijst === 7 ? '✓ Hele week op de lijst' : '🛒 Hele week op de lijst';
+  $('#menu-alles').classList.toggle('licht', dagenOpLijst === 7);
 }
 
 /* ---------- Meldingen ---------- */

@@ -115,12 +115,27 @@ h3.groep { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; co
 }
 .dag[open] summary { border-bottom: 1px solid var(--lijn); }
 .ingr { padding: 4px 12px; }
-.ingr-rij { padding: 7px 0; border-bottom: 1px dashed var(--lijn); font-size: 14.5px; }
+.ingr-rij { padding: 7px 0; border-bottom: 1px dashed var(--lijn); font-size: 14.5px; display: flex; gap: 10px; align-items: baseline; }
+.ingr-wat { flex: 1; min-width: 0; }
+.ingr-prijs { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ingr-prijs.p-aanb, .p-aanb { color: var(--oranje); }
+.ingr-prijs.p-richt, .p-richt { color: var(--grijs); }
+.ingr-prijs.p-geen { color: var(--grijs); font-weight: 400; }
+.ingr-som { border-top: 2px solid var(--lijn); border-bottom: 0; margin-top: 2px; }
+.dag-totaal { flex: none; font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dag-totaal small { font-size: 11px; color: var(--grijs); margin-left: 1px; }
+.prijs-uitleg { font-size: 12.5px; }
+.prijs-uitleg .p-aanb, .prijs-uitleg .p-richt { font-weight: 700; }
 .ingr-rij:last-child { border-bottom: 0; }
 .ingr-aanb { font-size: 12.5px; color: var(--oranje); margin-top: 1px; }
 .ingr-aanb .klein { font-size: 12px; }
 .op-lijst-vink { color: var(--groen); font-weight: 700; }
 .dag-op-lijst { display: block; width: calc(100% - 24px); margin: 4px 12px 12px; }
+.dag-op-lijst.klaar { font-weight: 600; }
+.dag-status { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: var(--groen); color: #fff; font-size: 12.5px; font-weight: 600; }
+.dag-status.deels { background: var(--groen-licht); color: var(--groen); }
+.dag.st-op, .dag.st-gekocht { border-color: var(--groen); box-shadow: inset 4px 0 0 var(--groen); }
+.dag.st-deels { box-shadow: inset 4px 0 0 var(--groen-licht); }
 .aanb {
   display: flex; gap: 10px; align-items: center;
   background: var(--kaart); border: 1px solid var(--lijn); border-radius: 12px; padding: 10px 12px; margin-bottom: 6px;
