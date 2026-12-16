@@ -10,6 +10,8 @@ Gezamenlijke boodschappenlijst voor het gezin, met de aanbiedingen van deze week
   laat de app zien of ze ergens in de actie zijn.
 - Calvé pindakaas, leverpastei en De Ruijter worden altijd bovenaan gemeld als ze in de aanbieding zijn
   (aan te passen onder *Delen*).
+- Bovenaan de lijst staat wat de boodschappen ongeveer kosten, in totaal en per winkel. Tik op een
+  prijs om hem aan te passen of in te vullen.
 - Aanbiedingen filteren per afdeling (groente, vlees, zuivel, brood, …) en per winkel.
 - **Weekmenu**: 7 avondmaaltijden voor 4 personen (1–2× pasta, 1–2× rijst/bami/wraps, de rest
   aardappelen met groente en vlees), gekozen op wat er in de aanbieding is. Met ↻ wissel je een dag,

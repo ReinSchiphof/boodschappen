@@ -61,7 +61,19 @@ input:focus, select:focus { outline: 2px solid var(--groen); outline-offset: -1p
 }
 .sugg b { color: var(--oranje); white-space: nowrap; }
 
-h3.groep { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--grijs); margin: 18px 4px 6px; }
+h3.groep { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--grijs); margin: 18px 4px 6px; display: flex; justify-content: space-between; gap: 8px; }
+
+/* Prijzen op de lijst */
+.item-prijs { flex: none; border: 0; background: none; padding: 4px 2px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; white-space: nowrap; }
+.item-prijs.p-aanb { color: var(--oranje); }
+.item-prijs.p-richt, .item-prijs.p-eigen { color: var(--tekst); }
+.item-prijs.p-geen { color: var(--grijs); font-weight: 400; font-size: 13px; }
+.item.gedaan .item-prijs { color: var(--grijs); }
+.kosten { padding: 12px 14px; margin: 12px 0 4px; }
+.kosten-kop { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; }
+.kosten-totaal { font-size: 22px; font-weight: 800; color: var(--groen); font-variant-numeric: tabular-nums; }
+.kosten-winkels { margin: 6px 0 6px; border-top: 1px solid var(--lijn); padding-top: 6px; }
+.kosten-rij { display: flex; justify-content: space-between; font-size: 14.5px; padding: 2px 0; font-variant-numeric: tabular-nums; }
 .item {
   display: flex; align-items: center; gap: 10px;
   background: var(--kaart); border-radius: 12px; padding: 10px 12px; margin-bottom: 6px;
