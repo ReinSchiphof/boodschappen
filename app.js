@@ -1,6 +1,6 @@
 import { firebaseConfig } from './firebase-config.js';
 
-const VERSIE = '1.0';
+const VERSIE = '1.1';
 const WINKELS = ['Albert Heijn', 'Poiesz', 'Lidl', 'ALDI', 'Jumbo', 'Spar', 'Makro'];
 const STD_SIGNAAL = 'calvé pindakaas, leverpastei, de ruijter';
 
@@ -174,9 +174,10 @@ function renderSignaal() {
 function renderAanbiedingen() {
   const a = state.aanb || { winkels: [] };
   const winkels = a.winkels || [];
+  const titel = a.label || (a.week ? 'Week ' + a.week : '');
   $('#aanb-kop').innerHTML = winkels.length
-    ? `${esc(a.week ? 'Week ' + a.week : '')}${a.bijgewerkt ? ' · bijgewerkt ' + esc(a.bijgewerkt) : ''}`
-    : 'Er staan nog geen aanbiedingen klaar. Ze worden elke zondag bijgewerkt.';
+    ? `<b>${esc(titel)}</b>${a.bijgewerkt ? ' · bijgewerkt ' + esc(a.bijgewerkt) : ''}${a.noot ? `<br>${esc(a.noot)}` : ''}`
+    : 'Er staan nog geen aanbiedingen klaar. Ze worden elke zondagochtend automatisch bijgewerkt.';
 
   $('#aanb-winkels').innerHTML = ['alle', ...winkels.map((w) => w.winkel)]
     .map((w) => `<button class="chip ${state.winkelFilter === w ? 'aan' : ''}" data-w="${esc(w)}">${w === 'alle' ? 'Alle winkels' : esc(w)}</button>`).join('');
