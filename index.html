@@ -39,8 +39,19 @@
       <div id="aanb-kop" class="aanb-kop"></div>
       <div id="signaal-aanb"></div>
       <input id="aanb-zoek" type="search" placeholder="Zoek in aanbiedingen (bv. gehakt, chips)">
+      <div id="aanb-cats" class="cats" role="tablist" aria-label="Afdeling"></div>
       <div id="aanb-winkels" class="chips"></div>
       <div id="aanb-lijst"></div>
+    </section>
+
+    <!-- WEEKMENU -->
+    <section id="tab-menu" class="tab">
+      <div id="menu-kop" class="aanb-kop"></div>
+      <div class="rij menu-knoppen">
+        <button id="menu-nieuw" class="knop licht">🎲 Nieuw voorstel</button>
+        <button id="menu-alles" class="knop">🛒 Hele week op de lijst</button>
+      </div>
+      <div id="menu-lijst"></div>
     </section>
 
     <!-- INSTELLINGEN -->
@@ -74,6 +85,7 @@
   <nav class="tabs">
     <button data-tab="lijst" class="actief"><span>🛒</span>Lijst</button>
     <button data-tab="aanbiedingen"><span>🏷️</span>Aanbiedingen</button>
+    <button data-tab="menu"><span>🍽️</span>Weekmenu</button>
     <button data-tab="instellingen"><span>⚙️</span>Delen</button>
   </nav>
 

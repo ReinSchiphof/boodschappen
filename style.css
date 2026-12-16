@@ -85,6 +85,42 @@ h3.groep { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; co
   padding: 6px 12px; white-space: nowrap; cursor: pointer; font-size: 14px;
 }
 .chip.aan { background: var(--groen); border-color: var(--groen); color: #fff; }
+
+/* Afdelingen als tabbladen */
+.cats { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.cats::-webkit-scrollbar { display: none; }
+.cat {
+  flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  min-width: 76px; padding: 7px 8px 6px; border: 1px solid var(--lijn); background: var(--kaart);
+  border-radius: 12px; font-size: 12.5px; line-height: 1.2; cursor: pointer; white-space: nowrap;
+}
+.cat .ic { font-size: 22px; line-height: 1.15; }
+.cat .n { font-size: 11px; color: var(--grijs); }
+.cat.aan { background: var(--groen); border-color: var(--groen); color: #fff; font-weight: 600; }
+.cat.aan .n { color: #e6f3ec; }
+
+/* Weekmenu */
+.menu-knoppen { margin-bottom: 10px; }
+.menu-knoppen .knop { flex: 1; font-size: 14.5px; padding: 10px 8px; }
+.dag { background: var(--kaart); border: 1px solid var(--lijn); border-radius: 14px; margin-bottom: 8px; overflow: hidden; }
+.dag summary { list-style: none; display: flex; gap: 10px; align-items: center; padding: 11px 12px; cursor: pointer; }
+.dag summary::-webkit-details-marker { display: none; }
+.dag-wat { flex: 1; min-width: 0; }
+.dagnaam { font-size: 12.5px; color: var(--grijs); text-transform: uppercase; letter-spacing: .03em; }
+.gerecht { font-weight: 650; font-size: 16.5px; margin: 1px 0 2px; }
+.dag-aanb { font-size: 12.5px; color: var(--oranje); font-weight: 600; }
+.dag .wissel {
+  flex: none; width: 40px; height: 40px; border: 0; border-radius: 10px;
+  background: var(--groen-licht); color: var(--groen); font-size: 20px; cursor: pointer;
+}
+.dag[open] summary { border-bottom: 1px solid var(--lijn); }
+.ingr { padding: 4px 12px; }
+.ingr-rij { padding: 7px 0; border-bottom: 1px dashed var(--lijn); font-size: 14.5px; }
+.ingr-rij:last-child { border-bottom: 0; }
+.ingr-aanb { font-size: 12.5px; color: var(--oranje); margin-top: 1px; }
+.ingr-aanb .klein { font-size: 12px; }
+.op-lijst-vink { color: var(--groen); font-weight: 700; }
+.dag-op-lijst { display: block; width: calc(100% - 24px); margin: 4px 12px 12px; }
 .aanb {
   display: flex; gap: 10px; align-items: center;
   background: var(--kaart); border: 1px solid var(--lijn); border-radius: 12px; padding: 10px 12px; margin-bottom: 6px;

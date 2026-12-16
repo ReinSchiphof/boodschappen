@@ -1,8 +1,26 @@
 import { firebaseConfig } from './firebase-config.js';
+import { TYPES, maakWeek, wisselDag, details, maandagVan, isoWeek } from './menu.js';
 
-const VERSIE = '1.1';
+const VERSIE = '1.2';
 const WINKELS = ['Albert Heijn', 'Poiesz', 'Lidl', 'ALDI', 'Jumbo', 'Spar', 'Makro'];
 const STD_SIGNAAL = 'calvé pindakaas, leverpastei, de ruijter';
+// Afdelingen: categorie in aanbiedingen.json -> icoon en korte naam
+const CATS = [
+  ['Groente & fruit', '🥦', 'Groente & fruit'],
+  ['Vlees, vis & vega', '🥩', 'Vlees & vis'],
+  ['Vleeswaren & kaas', '🧀', 'Vleeswaren & kaas'],
+  ['Zuivel, eieren & gekoeld', '🥛', 'Zuivel & eieren'],
+  ['Brood & bakkerij', '🍞', 'Brood'],
+  ['Diepvries & maaltijden', '🧊', 'Diepvries'],
+  ['Voorraadkast & sauzen', '🥫', 'Voorraadkast'],
+  ['Snoep, koek & snacks', '🍪', 'Snoep & snacks'],
+  ['Frisdrank, koffie & thee', '🥤', 'Drinken'],
+  ['Bier, wijn & sterk', '🍷', 'Bier & wijn'],
+  ['Drogisterij & huishouden', '🧴', 'Huishouden'],
+  ['Non-food, bloemen & overig', '🌷', 'Overig'],
+];
+const DAGEN = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'];
+const MAANDEN = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -12,8 +30,13 @@ const norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-
 const state = {
   items: {},          // id -> item
   aanb: null,         // { bijgewerkt, week, winkels: [...] }
+  offers: [],         // alle aanbiedingen plat, met genormaliseerde naam (n)
   winkelFilter: 'alle',
+  catFilter: 'alle',
   zoek: '',
+  menu: null,         // { week, jaar, seed, dagen: [{ type, id, vlees, gehad }] }
+  menuGeladen: false, // bij delen: pas een menu maken als het gedeelde menu binnen is
+  menuOpen: new Set(),
 };
 
 /* ---------- Gezinscode ---------- */
@@ -37,16 +60,20 @@ const deelLink = () => location.origin + location.pathname + '#g=' + CODE;
 
 /* ---------- Opslag: Firebase (gedeeld) of alleen dit apparaat ---------- */
 const lokaalKey = 'items-' + CODE;
+const menuKey = 'menu-' + CODE;
 let opslag;
 
 function lokaleOpslag() {
   state.items = JSON.parse(localStorage.getItem(lokaalKey) || '{}');
+  state.menu = JSON.parse(localStorage.getItem(menuKey) || 'null');
+  state.menuGeladen = true;
   const bewaar = () => { localStorage.setItem(lokaalKey, JSON.stringify(state.items)); render(); };
   return {
     gedeeld: false,
     add(item) { state.items[item.id] = item; bewaar(); },
     update(id, patch) { if (state.items[id]) Object.assign(state.items[id], patch); bewaar(); },
     remove(id) { delete state.items[id]; bewaar(); },
+    zetMenu(m) { state.menu = m; localStorage.setItem(menuKey, JSON.stringify(m)); renderMenu(); },
   };
 }
 
@@ -66,11 +93,20 @@ async function firebaseOpslag() {
     render();
   });
   db.onValue(db.ref(database, '.info/connected'), (s) => zetSync(s.val() === true));
+  const menuRef = db.ref(database, 'gezinnen/' + CODE + '/menu');
+  state.menu = JSON.parse(localStorage.getItem(menuKey) || 'null');
+  db.onValue(menuRef, (snap) => {
+    state.menu = snap.val();
+    state.menuGeladen = true;
+    localStorage.setItem(menuKey, JSON.stringify(state.menu));
+    renderMenu();
+  });
   return {
     gedeeld: true,
     add(item) { db.set(db.child(basis, item.id), item); },
     update(id, patch) { db.update(db.child(basis, id), patch); },
     remove(id) { db.remove(db.child(basis, id)); },
+    zetMenu(m) { state.menu = m; db.set(menuRef, m); renderMenu(); },
   };
 }
 
@@ -89,8 +125,10 @@ async function laadAanbiedingen() {
   } catch {
     state.aanb = { winkels: [] };
   }
+  state.offers = alleAanb().map((a) => ({ ...a, n: norm(a.product) }));
   renderAanbiedingen();
   render();
+  renderMenu();
 }
 function alleAanb() {
   return (state.aanb?.winkels || []).flatMap((w) => (w.items || []).map((i) => ({ ...i, winkel: w.winkel })));
@@ -112,7 +150,7 @@ function actieTekst(a) {
 }
 
 /* ---------- Lijst ---------- */
-function voegToe({ naam, aantal = '', winkel = '', actie = null }) {
+function voegToe({ naam, aantal = '', winkel = '', actie = null }, stil = false) {
   naam = naam.trim();
   if (!naam) return;
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -121,7 +159,7 @@ function voegToe({ naam, aantal = '', winkel = '', actie = null }) {
     door: localStorage.getItem('naam') || '', ts: Date.now(),
     ...(actie ? { actie } : {}),
   });
-  melding(`"${naam}" staat op de lijst`);
+  if (!stil) melding(`"${naam}" staat op de lijst`);
 }
 
 function itemHtml(it) {
@@ -159,6 +197,7 @@ function render() {
 
   $('#titel').textContent = open.length ? `Boodschappen (${open.length})` : 'Boodschappen';
   renderSignaal();
+  if ($('#tab-menu')?.classList.contains('actief')) renderMenu();
 }
 
 function renderSignaal() {
@@ -184,17 +223,36 @@ function renderAanbiedingen() {
 
   const zoekWs = woorden(state.zoek);
   const opLijst = new Set(Object.values(state.items || {}).filter((i) => !i.gedaan).map((i) => norm(i.naam)));
+  const pastZoek = (i) => zoekWs.every((z) => norm(i.product + ' ' + i.cat).includes(z));
+  const inWinkel = (w) => state.winkelFilter === 'alle' || state.winkelFilter === w.winkel;
+
+  // Afdelingen (tabbladen) met aantallen binnen de gekozen winkel en zoekterm
+  const telling = {};
+  for (const w of winkels) if (inWinkel(w)) for (const i of w.items || []) if (pastZoek(i)) telling[i.cat] = (telling[i.cat] || 0) + 1;
+  const totaal = Object.values(telling).reduce((s, n) => s + n, 0);
+  const cats = CATS.filter(([c]) => telling[c] || state.catFilter === c);
+  for (const c of Object.keys(telling)) if (!CATS.some(([k]) => k === c)) cats.push([c, '📦', c]);
+  const catBalk = $('#aanb-cats');
+  const scrollPos = catBalk.scrollLeft;
+  catBalk.innerHTML = winkels.length
+    ? [['alle', '🛍️', 'Alles'], ...cats].map(([c, ic, kort]) => {
+      const n = c === 'alle' ? totaal : telling[c] || 0;
+      return `<button class="cat ${state.catFilter === c ? 'aan' : ''}" data-c="${esc(c)}" role="tab" aria-selected="${state.catFilter === c}"><span class="ic">${ic}</span>${esc(kort)}<span class="n">${n}</span></button>`;
+    }).join('')
+    : '';
+  catBalk.scrollLeft = scrollPos;
+
   let html = '';
   for (const w of winkels) {
-    if (state.winkelFilter !== 'alle' && state.winkelFilter !== w.winkel) continue;
-    const lijst = (w.items || []).filter((i) => zoekWs.every((z) => norm(i.product + ' ' + i.cat).includes(z)));
+    if (!inWinkel(w)) continue;
+    const lijst = (w.items || []).filter((i) => pastZoek(i) && (state.catFilter === 'alle' || i.cat === state.catFilter));
     if (!lijst.length) continue;
     const perCat = {};
     for (const i of lijst) (perCat[i.cat || 'Overig'] ||= []).push(i);
     html += `<h3 class="groep">${esc(w.winkel)} · ${esc(w.looptijd || '')}</h3>`;
     if (w.noot && state.winkelFilter === w.winkel) html += `<p class="klein">${esc(w.noot)}</p>`;
     for (const [cat, rij] of Object.entries(perCat)) {
-      if (state.winkelFilter !== 'alle') html += `<div class="klein" style="margin:10px 4px 4px">${esc(cat)}</div>`;
+      if (state.winkelFilter !== 'alle' && state.catFilter === 'alle') html += `<div class="klein" style="margin:10px 4px 4px">${esc(cat)}</div>`;
       html += rij.map((i) => {
         const al = opLijst.has(norm(i.product));
         const label = i.actie && !/^actie(prijs)?$/i.test(i.actie) ? `<span class="label">${esc(i.actie)}</span>` : '';
@@ -211,6 +269,111 @@ function renderAanbiedingen() {
   $('#aanb-lijst').innerHTML = html || (winkels.length ? '<div class="leeg">Niets gevonden.</div>' : '');
 }
 
+/* ---------- Weekmenu-tab ---------- */
+function menuWeek() {
+  const a = state.aanb;
+  return a?.week && a?.jaar ? { week: a.week, jaar: a.jaar } : isoWeek();
+}
+const datumKort = (d) => `${d.getUTCDate()} ${MAANDEN[d.getUTCMonth()]}`;
+function dagDatum(menu, i) {
+  const d = maandagVan(menu.week, menu.jaar);
+  d.setUTCDate(d.getUTCDate() + i);
+  return d;
+}
+
+// Zorg dat er een menu is voor de week van de aanbiedingen (zelfde voorstel op elk apparaat)
+function zorgMenu() {
+  if (!state.aanb || !state.menuGeladen || !opslag) return;
+  const { week, jaar } = menuWeek();
+  const m = state.menu;
+  if (m && m.week === week && m.jaar === jaar && Array.isArray(m.dagen) && m.dagen.length === 7) return;
+  const seed = jaar * 100 + week;
+  opslag.zetMenu({ week, jaar, seed, dagen: maakWeek(state.offers, seed) });
+}
+
+function wisselMenuDag(i) {
+  const m = state.menu; if (!m) return;
+  const dagen = m.dagen.map((d) => ({ ...d, gehad: [...(d.gehad || [])] }));
+  dagen[i] = wisselDag(dagen, i, state.offers, m.seed);
+  state.menuOpen.delete(i);
+  opslag.zetMenu({ ...m, dagen });
+}
+
+function offerTekst(a) {
+  return [actieTekst(a), a.product].filter(Boolean).join(' – ');
+}
+
+function menuOpLijst(idxs) {
+  const m = state.menu; if (!m) return;
+  const open = new Set(Object.values(state.items || {}).filter((i) => !i.gedaan).map((i) => norm(i.naam)));
+  const nodig = new Map();
+  for (const i of idxs) {
+    const d = details(m.dagen[i], state.offers); if (!d) continue;
+    const dag = DAGEN[i].slice(0, 2).toLowerCase();
+    for (const x of d.ingr) {
+      const e = nodig.get(x.naam) || { x, delen: [] };
+      e.delen.push(idxs.length > 1 ? `${x.hoeveel} (${dag})` : x.hoeveel);
+      nodig.set(x.naam, e);
+    }
+  }
+  let nieuw = 0, al = 0;
+  for (const [naam, { x, delen }] of nodig) {
+    if (open.has(norm(naam))) { al++; continue; }
+    const a = x.aanb[0];
+    voegToe({ naam, aantal: delen.join(' + '), winkel: a?.winkel || '', actie: a ? offerTekst(a) : null }, true);
+    nieuw++;
+  }
+  melding(nieuw
+    ? `${nieuw} boodschap${nieuw === 1 ? '' : 'pen'} op de lijst gezet${al ? ` (${al} stond${al === 1 ? '' : 'en'} er al op)` : ''}`
+    : 'Alles staat al op de lijst');
+  renderMenu();
+}
+
+function renderMenu() {
+  const lijstEl = $('#menu-lijst');
+  if (!lijstEl) return;
+  if (!state.aanb || !state.menuGeladen) { lijstEl.innerHTML = '<div class="leeg">Weekmenu laden…</div>'; return; }
+  zorgMenu();
+  const m = state.menu;
+  if (!m) return;
+  const ma = dagDatum(m, 0), zo = dagDatum(m, 6);
+  const heeftAanb = state.offers.length > 0;
+  $('#menu-kop').innerHTML = `<b>Week ${esc(m.week)}</b> · ${datumKort(ma)} – ${datumKort(zo)}<br>`
+    + (heeftAanb
+      ? 'Voorstel op basis van de aanbiedingen: 1 à 2× pasta, 1 à 2× rijst, bami of wraps, de andere dagen aardappelen met groente en vlees. Tik op ↻ voor een ander gerecht.'
+      : 'Er zijn deze week nog geen aanbiedingen, dus dit voorstel houdt daar nog geen rekening mee.');
+
+  const opLijst = new Set(Object.values(state.items || {}).filter((i) => !i.gedaan).map((i) => norm(i.naam)));
+  lijstEl.innerHTML = m.dagen.map((dag, i) => {
+    const d = details(dag, state.offers);
+    if (!d) return '';
+    const t = TYPES[d.type];
+    const inAanb = d.ingr.filter((x) => x.aanb.length).length;
+    const alles = d.ingr.every((x) => opLijst.has(norm(x.naam)));
+    const rijen = d.ingr.map((x) => {
+      const a = x.aanb[0];
+      const ook = [...new Set(x.aanb.slice(1).map((o) => o.winkel))].filter((w) => w !== a?.winkel);
+      const aanb = a
+        ? `<div class="ingr-aanb">🏷️ <b>${esc(a.winkel)}</b>: ${esc(actieTekst(a) || 'in de aanbieding')} <span class="klein">· ${esc(a.product)}</span>${ook.length ? `<span class="klein"> · ook bij ${esc(ook.join(', '))}</span>` : ''}</div>`
+        : '';
+      const vink = opLijst.has(norm(x.naam)) ? ' <span class="op-lijst-vink" title="Staat op de lijst">✓</span>' : '';
+      return `<div class="ingr-rij"><div><b>${esc(x.naam)}</b> <span class="klein">${esc(x.hoeveel)}</span>${vink}</div>${aanb}</div>`;
+    }).join('');
+    return `<details class="dag" data-i="${i}" ${state.menuOpen.has(i) ? 'open' : ''}>
+      <summary>
+        <div class="dag-wat">
+          <div class="dagnaam">${DAGEN[i]} ${datumKort(dagDatum(m, i))} · <span title="${esc(t.naam)}">${t.icoon} ${esc(t.kort)}</span></div>
+          <div class="gerecht">${esc(d.naam)}</div>
+          <div class="dag-aanb">${inAanb ? `🏷️ ${inAanb} van ${d.ingr.length} ingrediënten in de aanbieding` : 'Geen ingrediënten in de aanbieding'}${alles ? ' · ✓ op de lijst' : ''}</div>
+        </div>
+        <button class="wissel" aria-label="Ander gerecht voor ${DAGEN[i]}" title="Ander gerecht">↻</button>
+      </summary>
+      <div class="ingr">${rijen}</div>
+      <button class="knop licht dag-op-lijst">🛒 Boodschappen voor ${DAGEN[i].toLowerCase()} op de lijst</button>
+    </details>`;
+  }).join('');
+}
+
 /* ---------- Meldingen ---------- */
 let mTimer;
 function melding(t) {
@@ -225,6 +388,7 @@ function koppelEvents() {
     document.querySelectorAll('nav.tabs button').forEach((x) => x.classList.toggle('actief', x === b));
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('actief', t.id === 'tab-' + b.dataset.tab));
     if (b.dataset.tab === 'aanbiedingen') renderAanbiedingen();
+    if (b.dataset.tab === 'menu') renderMenu();
     window.scrollTo(0, 0);
   }));
 
@@ -266,6 +430,34 @@ function koppelEvents() {
     const c = e.target.closest('.chip'); if (!c) return;
     state.winkelFilter = c.dataset.w; renderAanbiedingen();
   });
+  $('#aanb-cats').addEventListener('click', (e) => {
+    const c = e.target.closest('.cat'); if (!c) return;
+    state.catFilter = c.dataset.c; renderAanbiedingen();
+    // gekozen tabblad in beeld houden (midden van de balk)
+    const balk = $('#aanb-cats'), aan = balk.querySelector('.cat.aan');
+    if (aan) balk.scrollTo({ left: aan.offsetLeft - balk.offsetLeft - (balk.clientWidth - aan.offsetWidth) / 2, behavior: 'smooth' });
+  });
+
+  // Weekmenu
+  $('#menu-lijst').addEventListener('click', (e) => {
+    const dag = e.target.closest('.dag'); if (!dag) return;
+    const i = Number(dag.dataset.i);
+    if (e.target.closest('.wissel')) { e.preventDefault(); wisselMenuDag(i); }
+    else if (e.target.closest('.dag-op-lijst')) menuOpLijst([i]);
+  });
+  $('#menu-lijst').addEventListener('toggle', (e) => {
+    const i = Number(e.target.dataset?.i);
+    if (Number.isNaN(i)) return;
+    if (e.target.open) state.menuOpen.add(i); else state.menuOpen.delete(i);
+  }, true);
+  $('#menu-nieuw').addEventListener('click', () => {
+    const { week, jaar } = menuWeek();
+    const seed = Math.floor(Math.random() * 1e9);
+    state.menuOpen.clear();
+    opslag.zetMenu({ week, jaar, seed, dagen: maakWeek(state.offers, seed) });
+    melding('Nieuw weekmenu voorgesteld');
+  });
+  $('#menu-alles').addEventListener('click', () => menuOpLijst([0, 1, 2, 3, 4, 5, 6]));
   $('#aanb-lijst').addEventListener('click', (e) => {
     const b = e.target.closest('.plus'); if (!b || b.classList.contains('op')) return;
     const a = alleAanb().find((x) => x.id === b.dataset.id && x.winkel === b.dataset.w); if (!a) return;
