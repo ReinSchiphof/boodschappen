@@ -1,5 +1,5 @@
 // Service worker: app werkt ook zonder internet (laatst bekende versie).
-const CACHE = 'boodschappen-v4';
+const CACHE = 'boodschappen-v5';
 const SCHIL = ['./', 'index.html', 'style.css', 'app.js', 'menu.js', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

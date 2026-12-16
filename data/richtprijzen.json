@@ -1,0 +1,550 @@
+{
+    "peildatum":  "15 dec 2026",
+    "bron":  "gewone prijs Albert Heijn (via supermarktscanner.nl) en Jumbo",
+    "items":  {
+                  "Aardappelen":  {
+                                      "product":  "AH Vastkokende aardappelen",
+                                      "winkel":  "Albert Heijn",
+                                      "pak":  "1 kg",
+                                      "pakprijs":  1.39,
+                                      "nodig":  "1,25 kg",
+                                      "prijs":  1.74
+                                  },
+                  "Kruimige aardappelen":  {
+                                               "product":  "AH Kruimige aardappelen",
+                                               "winkel":  "Albert Heijn",
+                                               "pak":  "1 kg",
+                                               "pakprijs":  1.39,
+                                               "nodig":  "1,5 kg",
+                                               "prijs":  2.09
+                                           },
+                  "Aardappelschijfjes":  {
+                                             "product":  "AH Aardappelschijfjes (koelvers)",
+                                             "winkel":  "Albert Heijn",
+                                             "pak":  "600 g",
+                                             "pakprijs":  1.29,
+                                             "nodig":  "1 kg",
+                                             "prijs":  2.15
+                                         },
+                  "Uien":  {
+                               "product":  "AH Gele uien",
+                               "winkel":  "Albert Heijn",
+                               "pak":  "1 kg",
+                               "pakprijs":  0.99,
+                               "nodig":  "2 stuks",
+                               "prijs":  0.25
+                           },
+                  "Paprika":  {
+                                  "product":  "AH Paprika rood",
+                                  "winkel":  "Albert Heijn",
+                                  "pak":  "per stuk",
+                                  "pakprijs":  1.29,
+                                  "nodig":  "2 stuks",
+                                  "prijs":  2.58
+                              },
+                  "Snoeptomaatjes":  {
+                                         "product":  "AH Snoepgroente tomaat",
+                                         "winkel":  "Albert Heijn",
+                                         "pak":  "250 g",
+                                         "pakprijs":  2.19,
+                                         "nodig":  "250 g",
+                                         "prijs":  2.19
+                                     },
+                  "Komkommer":  {
+                                    "product":  "AH Komkommer",
+                                    "winkel":  "Albert Heijn",
+                                    "pak":  "per stuk",
+                                    "pakprijs":  0.89,
+                                    "nodig":  "1 stuk",
+                                    "prijs":  0.89
+                                },
+                  "Sla of rauwkost":  {
+                                          "product":  "AH IJsbergsla (gesneden, zak)",
+                                          "winkel":  "Albert Heijn",
+                                          "pak":  "200 g",
+                                          "pakprijs":  1.19,
+                                          "nodig":  "1 zak",
+                                          "prijs":  1.19
+                                      },
+                  "Courgette":  {
+                                    "product":  "AH Courgette",
+                                    "winkel":  "Albert Heijn",
+                                    "pak":  "per stuk",
+                                    "pakprijs":  0.85,
+                                    "nodig":  "1 stuk",
+                                    "prijs":  0.85
+                                },
+                  "Broccoli":  {
+                                   "product":  "AH Broccoli",
+                                   "winkel":  "Albert Heijn",
+                                   "pak":  "500 g",
+                                   "pakprijs":  1.35,
+                                   "nodig":  "600 g",
+                                   "prijs":  1.62
+                               },
+                  "Nasigroente":  {
+                                      "product":  "AH Nasi groente",
+                                      "winkel":  "Albert Heijn",
+                                      "pak":  "450 g",
+                                      "pakprijs":  1.89,
+                                      "nodig":  "600 g",
+                                      "prijs":  2.52
+                                  },
+                  "Bamigroente":  {
+                                      "product":  "AH Bami groente",
+                                      "winkel":  "Albert Heijn",
+                                      "pak":  "450 g",
+                                      "pakprijs":  1.99,
+                                      "nodig":  "600 g",
+                                      "prijs":  2.65
+                                  },
+                  "Stoofperen":  {
+                                     "product":  "AH Gieser Wildeman (stoofperen)",
+                                     "winkel":  "Albert Heijn",
+                                     "pak":  "1 kg",
+                                     "pakprijs":  2.49,
+                                     "nodig":  "1 kg",
+                                     "prijs":  2.49
+                                 },
+                  "Worteltjes":  {
+                                     "product":  "AH Winterpeen",
+                                     "winkel":  "Albert Heijn",
+                                     "pak":  "1 kg",
+                                     "pakprijs":  1.39,
+                                     "nodig":  "750 g",
+                                     "prijs":  1.04
+                                 },
+                  "Witlof":  {
+                                 "product":  "AH Witlof",
+                                 "winkel":  "Albert Heijn",
+                                 "pak":  "4 stuks",
+                                 "pakprijs":  2.29,
+                                 "nodig":  "8 stronken",
+                                 "prijs":  4.58
+                             },
+                  "Bloemkool":  {
+                                    "product":  "AH Bloemkool",
+                                    "winkel":  "Albert Heijn",
+                                    "pak":  "per stuk",
+                                    "pakprijs":  1.99,
+                                    "nodig":  "1 stuk",
+                                    "prijs":  1.99
+                                },
+                  "Sperziebonen":  {
+                                       "product":  "AH Sperziebonen grootverpakking",
+                                       "winkel":  "Albert Heijn",
+                                       "pak":  "600 g",
+                                       "pakprijs":  3.69,
+                                       "nodig":  "600 g",
+                                       "prijs":  3.69
+                                   },
+                  "Rode kool":  {
+                                    "product":  "AH Rode kool met appel (pot)",
+                                    "winkel":  "Albert Heijn",
+                                    "pak":  "660 g",
+                                    "pakprijs":  0.39,
+                                    "nodig":  "1 pot",
+                                    "prijs":  0.39
+                                },
+                  "Spruitjes":  {
+                                    "product":  "AH Spruitjes (vers)",
+                                    "winkel":  "Albert Heijn",
+                                    "pak":  "500 g",
+                                    "pakprijs":  1.49,
+                                    "nodig":  "750 g",
+                                    "prijs":  2.24
+                                },
+                  "Boerenkool":  {
+                                     "product":  "AH Boerenkool grootverpakking (gesneden)",
+                                     "winkel":  "Albert Heijn",
+                                     "pak":  "500 g",
+                                     "pakprijs":  2.29,
+                                     "nodig":  "500 g",
+                                     "prijs":  2.29
+                                 },
+                  "Hutspotgroente (wortel en ui)":  {
+                                                        "product":  "AH Hutspot grootverpakking",
+                                                        "winkel":  "Albert Heijn",
+                                                        "pak":  "1 kg",
+                                                        "pakprijs":  2.19,
+                                                        "nodig":  "1 kg",
+                                                        "prijs":  2.19
+                                                    },
+                  "Andijvie":  {
+                                   "product":  "AH Andijvie fijngesneden grootverpakking",
+                                   "winkel":  "Albert Heijn",
+                                   "pak":  "500 g",
+                                   "pakprijs":  2.89,
+                                   "nodig":  "500 g",
+                                   "prijs":  2.89
+                               },
+                  "Zuurkool":  {
+                                   "product":  "AH Biologisch Zuurkool naturel",
+                                   "winkel":  "Albert Heijn",
+                                   "pak":  "520 g",
+                                   "pakprijs":  1.09,
+                                   "nodig":  "500 g",
+                                   "prijs":  1.05
+                               },
+                  "Doperwten en wortelen":  {
+                                                "product":  "AH Doperwten en wortelen (pot)",
+                                                "winkel":  "Albert Heijn",
+                                                "pak":  "680 g",
+                                                "pakprijs":  0.49,
+                                                "nodig":  "600 g",
+                                                "prijs":  0.43
+                                            },
+                  "Spinazie":  {
+                                   "product":  "AH Spinazie à la crème (diepvries)",
+                                   "winkel":  "Albert Heijn",
+                                   "pak":  "750 g",
+                                   "pakprijs":  0.85,
+                                   "nodig":  "600 g",
+                                   "prijs":  0.68
+                               },
+                  "Pastasaus of tomatenblokjes":  {
+                                                      "product":  "AH Pastasaus basilicum (pot)",
+                                                      "winkel":  "Albert Heijn",
+                                                      "pak":  "520 g",
+                                                      "pakprijs":  1.25,
+                                                      "nodig":  "1 pot",
+                                                      "prijs":  1.25
+                                                  },
+                  "Pesto":  {
+                                "product":  "AH Groene pesto",
+                                "winkel":  "Albert Heijn",
+                                "pak":  "190 g",
+                                "pakprijs":  1.13,
+                                "nodig":  "1 potje",
+                                "prijs":  1.13
+                            },
+                  "Maïs":  {
+                               "product":  "AH Maiskorrels fris en knapperig (blik)",
+                               "winkel":  "Albert Heijn",
+                               "pak":  "340 g",
+                               "pakprijs":  1.19,
+                               "nodig":  "1 blik",
+                               "prijs":  1.19
+                           },
+                  "Kidneybonen":  {
+                                      "product":  "AH Terra Kidneybonen (blik)",
+                                      "winkel":  "Albert Heijn",
+                                      "pak":  "400 g",
+                                      "pakprijs":  0.65,
+                                      "nodig":  "1 blik",
+                                      "prijs":  0.65
+                                  },
+                  "Appelmoes":  {
+                                    "product":  "AH Appelmoes",
+                                    "winkel":  "Albert Heijn",
+                                    "pak":  "710 g",
+                                    "pakprijs":  0.45,
+                                    "nodig":  "1 pot",
+                                    "prijs":  0.45
+                                },
+                  "Jus":  {
+                              "product":  "AH Krachtige naturel jus 5-pack (zakjes)",
+                              "winkel":  "Albert Heijn",
+                              "pak":  "100 g (5 zakjes)",
+                              "pakprijs":  0.89,
+                              "nodig":  "1 pakje",
+                              "prijs":  0.89
+                          },
+                  "Satésaus":  {
+                                   "product":  "AH Satésaus kant \u0026 klaar",
+                                   "winkel":  "Albert Heijn",
+                                   "pak":  "500 g",
+                                   "pakprijs":  1.35,
+                                   "nodig":  "1 pot",
+                                   "prijs":  1.35
+                               },
+                  "Knoflooksaus":  {
+                                       "product":  "AH Knoflooksaus",
+                                       "winkel":  "Albert Heijn",
+                                       "pak":  "300 ml",
+                                       "pakprijs":  1.15,
+                                       "nodig":  "1 fles",
+                                       "prijs":  1.15
+                                   },
+                  "Spaghetti":  {
+                                    "product":  "Jumbo\u0027s Spaghetti",
+                                    "winkel":  "Jumbo",
+                                    "pak":  "500 g",
+                                    "pakprijs":  1.19,
+                                    "nodig":  "500 g",
+                                    "prijs":  1.19
+                                },
+                  "Macaroni":  {
+                                   "product":  "Jumbo\u0027s Macaroni",
+                                   "winkel":  "Jumbo",
+                                   "pak":  "500 g",
+                                   "pakprijs":  0.99,
+                                   "nodig":  "500 g",
+                                   "prijs":  0.99
+                               },
+                  "Penne of fusilli":  {
+                                           "product":  "Jumbo\u0027s Penne Rigate",
+                                           "winkel":  "Jumbo",
+                                           "pak":  "500 g",
+                                           "pakprijs":  1.29,
+                                           "nodig":  "500 g",
+                                           "prijs":  1.29
+                                       },
+                  "Lasagnebladen":  {
+                                        "product":  "Jumbo\u0027s Lasagne (lasagnebladen)",
+                                        "winkel":  "Jumbo",
+                                        "pak":  "500 g",
+                                        "pakprijs":  2.49,
+                                        "nodig":  "250 g",
+                                        "prijs":  1.25
+                                    },
+                  "Rijst":  {
+                                "product":  "Jumbo Zilvervlies Rijst",
+                                "winkel":  "Jumbo",
+                                "pak":  "400 g",
+                                "pakprijs":  0.55,
+                                "nodig":  "400 g",
+                                "prijs":  0.55
+                            },
+                  "Mie (bami)":  {
+                                     "product":  "Jumbo Original Mie Nestjes",
+                                     "winkel":  "Jumbo",
+                                     "pak":  "500 g",
+                                     "pakprijs":  1.19,
+                                     "nodig":  "400 g",
+                                     "prijs":  0.95
+                                 },
+                  "Wraps":  {
+                                "product":  "Jumbo Large Tortilla Naturel",
+                                "winkel":  "Jumbo",
+                                "pak":  "12 stuks",
+                                "pakprijs":  1.79,
+                                "nodig":  "8 stuks",
+                                "prijs":  1.19
+                            },
+                  "Rundergehakt":  {
+                                       "product":  "Jumbo Rundergehakt",
+                                       "winkel":  "Jumbo",
+                                       "pak":  "500 g",
+                                       "pakprijs":  5.29,
+                                       "nodig":  "500 g",
+                                       "prijs":  5.29
+                                   },
+                  "Kipfilet":  {
+                                   "product":  "Jumbo Kipfilet",
+                                   "winkel":  "Jumbo",
+                                   "pak":  "800 g",
+                                   "pakprijs":  9.19,
+                                   "nodig":  "600 g",
+                                   "prijs":  6.89
+                               },
+                  "Kipshoarma of gyros":  {
+                                              "product":  "Jumbo Kipshoarma",
+                                              "winkel":  "Jumbo",
+                                              "pak":  "750 g",
+                                              "pakprijs":  8.99,
+                                              "nodig":  "500 g",
+                                              "prijs":  5.99
+                                          },
+                  "Spekblokjes":  {
+                                      "product":  "Jumbo Gerookte Spekblokjes",
+                                      "winkel":  "Jumbo",
+                                      "pak":  "250 g",
+                                      "pakprijs":  4.59,
+                                      "nodig":  "200 g",
+                                      "prijs":  3.67
+                                  },
+                  "Hamblokjes":  {
+                                     "product":  "Jumbo Gekookte Hamblokjes",
+                                     "winkel":  "Jumbo",
+                                     "pak":  "2 x 125 g",
+                                     "pakprijs":  3.95,
+                                     "nodig":  "150 g",
+                                     "prijs":  2.37
+                                 },
+                  "Geraspte kaas":  {
+                                        "product":  "Jumbo Geraspte Kaas Jong Belegen 48+",
+                                        "winkel":  "Jumbo",
+                                        "pak":  "175 g",
+                                        "pakprijs":  3.49,
+                                        "nodig":  "150 g",
+                                        "prijs":  2.99
+                                    },
+                  "Eieren":  {
+                                 "product":  "Jumbo Kakel Verse Witte Vrije Uitloop Eieren M/L",
+                                 "winkel":  "Jumbo",
+                                 "pak":  "6 stuks",
+                                 "pakprijs":  1.99,
+                                 "nodig":  "4 stuks",
+                                 "prijs":  1.33
+                             },
+                  "Kookroom":  {
+                                   "product":  "Jumbo Kookroom 20% Vet",
+                                   "winkel":  "Jumbo",
+                                   "pak":  "250 ml",
+                                   "pakprijs":  0.99,
+                                   "nodig":  "250 ml",
+                                   "prijs":  0.99
+                               },
+                  "Bechamelsaus (mix)":  {
+                                             "product":  "Grand\u0027Italia Besciamella Sausmix voor lasagne",
+                                             "winkel":  "Jumbo",
+                                             "pak":  "2 x 50 g",
+                                             "pakprijs":  1.99,
+                                             "nodig":  "1 pakje",
+                                             "prijs":  1.99
+                                         },
+                  "Kaassaus (mix)":  {
+                                         "product":  "Jumbo Mix voor Kaassaus",
+                                         "winkel":  "Jumbo",
+                                         "pak":  "31,5 g",
+                                         "pakprijs":  0.55,
+                                         "nodig":  "1 pakje",
+                                         "prijs":  0.55
+                                     },
+                  "Mix voor macaroni":  {
+                                            "product":  "Jumbo Mix voor Spaghetti \u0026 Macaroni",
+                                            "winkel":  "Jumbo",
+                                            "pak":  "40 g",
+                                            "pakprijs":  0.99,
+                                            "nodig":  "1 zakje",
+                                            "prijs":  0.99
+                                        },
+                  "Tacokruiden en salsa":  {
+                                               "product":  "Santa Maria Taco Kruidenmix Mild",
+                                               "winkel":  "Jumbo",
+                                               "pak":  "28 g",
+                                               "pakprijs":  0.99,
+                                               "nodig":  "1 pakje",
+                                               "prijs":  0.99
+                                           },
+                  "Kerriesaus":  {
+                                     "product":  "Jumbo Mix voor Kerriesaus",
+                                     "winkel":  "Jumbo",
+                                     "pak":  "35 g",
+                                     "pakprijs":  0.69,
+                                     "nodig":  "1 pakje",
+                                     "prijs":  0.69
+                                 },
+                  "Teriyaki- of woksaus":  {
+                                               "product":  "Jumbo Woksaus Teriyaki",
+                                               "winkel":  "Jumbo",
+                                               "pak":  "200 ml",
+                                               "pakprijs":  1.65,
+                                               "nodig":  "1 fles",
+                                               "prijs":  1.65
+                                           },
+                  "Gehaktballen (of 500 g gehakt)":  {
+                                                         "product":  "Jumbo Varken-Rund Slagersgehaktbal",
+                                                         "winkel":  "Jumbo",
+                                                         "pak":  "4 stuks",
+                                                         "pakprijs":  4.50,
+                                                         "nodig":  "4 stuks",
+                                                         "prijs":  4.50
+                                                     },
+                  "Slavinken":  {
+                                    "product":  "Jumbo Slavink",
+                                    "winkel":  "Jumbo",
+                                    "pak":  "3 stuks",
+                                    "pakprijs":  2.91,
+                                    "nodig":  "4 stuks",
+                                    "prijs":  3.88
+                                },
+                  "Hamburgers":  {
+                                     "product":  "Jumbo Classic Burger Rundvlees",
+                                     "winkel":  "Jumbo",
+                                     "pak":  "8 stuks",
+                                     "pakprijs":  10.99,
+                                     "nodig":  "4 stuks",
+                                     "prijs":  5.50
+                                 },
+                  "Schnitzels":  {
+                                     "product":  "Jumbo Varkensschnitzel Gepaneerd",
+                                     "winkel":  "Jumbo",
+                                     "pak":  "2 stuks",
+                                     "pakprijs":  2.45,
+                                     "nodig":  "4 stuks",
+                                     "prijs":  4.90
+                                 },
+                  "Speklappen":  {
+                                     "product":  "Jumbo Speklappen Zonder Zwoerd",
+                                     "winkel":  "Jumbo",
+                                     "pak":  "6 stuks",
+                                     "pakprijs":  6.87,
+                                     "nodig":  "4 stuks",
+                                     "prijs":  4.58
+                                 },
+                  "Karbonades":  {
+                                     "product":  "Jumbo Ribkarbonade",
+                                     "winkel":  "Jumbo",
+                                     "pak":  "2 stuks",
+                                     "pakprijs":  2.50,
+                                     "nodig":  "4 stuks",
+                                     "prijs":  5.00
+                                 },
+                  "Varkenshaas":  {
+                                      "product":  "Jumbo Varkenshaas",
+                                      "winkel":  "Jumbo",
+                                      "pak":  "ca. 310 g",
+                                      "pakprijs":  4.65,
+                                      "nodig":  "500 g",
+                                      "prijs":  7.50
+                                  },
+                  "Kippenbouten":  {
+                                       "product":  "Jumbo Kippenbouten",
+                                       "winkel":  "Jumbo",
+                                       "pak":  "4 stuks",
+                                       "pakprijs":  7.79,
+                                       "nodig":  "4 stuks",
+                                       "prijs":  7.79
+                                   },
+                  "Rollade":  {
+                                  "product":  "Poiesz Hamrollade (varkensvlees)",
+                                  "winkel":  "Poiesz",
+                                  "pak":  "500 g",
+                                  "pakprijs":  6.99,
+                                  "nodig":  "500 g",
+                                  "prijs":  6.99
+                              },
+                  "Sucadelappen (stoofvlees)":  {
+                                                    "product":  "Jumbo Rund Sukadelappen",
+                                                    "winkel":  "Jumbo",
+                                                    "pak":  "3 stuks (ca. 525 g)",
+                                                    "pakprijs":  11.50,
+                                                    "nodig":  "500 g",
+                                                    "prijs":  10.95
+                                                },
+                  "Verse worst (braadworst)":  {
+                                                   "product":  "Jumbo Varkens Saucijzen",
+                                                   "winkel":  "Jumbo",
+                                                   "pak":  "4 stuks",
+                                                   "pakprijs":  2.53,
+                                                   "nodig":  "4 stuks",
+                                                   "prijs":  2.53
+                                               },
+                  "Rookworst":  {
+                                    "product":  "Jumbo Gelderse Rookworst",
+                                    "winkel":  "Jumbo",
+                                    "pak":  "275 g",
+                                    "pakprijs":  3.29,
+                                    "nodig":  "2 stuks",
+                                    "prijs":  6.58
+                                },
+                  "Vis (kabeljauw of zalm)":  {
+                                                  "product":  "Jumbo Zalmfilet met Huid (diepvries)",
+                                                  "winkel":  "Jumbo",
+                                                  "pak":  "4 x 125 g",
+                                                  "pakprijs":  8.89,
+                                                  "nodig":  "500 g",
+                                                  "prijs":  8.89
+                                              },
+                  "Ham in plakjes":  {
+                                         "product":  "Jumbo Achterham",
+                                         "winkel":  "Jumbo",
+                                         "pak":  "140 g",
+                                         "pakprijs":  2.79,
+                                         "nodig":  "8 plakjes (± 150 g)",
+                                         "prijs":  2.99
+                                     }
+              }
+}

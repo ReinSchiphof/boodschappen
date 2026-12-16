@@ -318,10 +318,7 @@ function aanbPrijs(a, x, r) {
   if (m) pak = +m[2] / +m[1];
   else if (typeof a.prijs === 'number') pak = /korting/.test(t) ? a.prijs : a.prijs * (f ?? 1);
   else if (typeof a.normaal === 'number' && f != null) pak = a.normaal * f;
-  if (pak != null) {
-    const p = pak * (verhouding(x, a.product) ?? 1);
-    return r != null ? Math.min(p, r) : p; // een aanbieding is nooit duurder dan de gewone prijs
-  }
+  if (pak != null) return pak * (verhouding(x, a.product) ?? 1);
   return r != null && f != null ? r * f : null;
 }
 
@@ -335,7 +332,8 @@ export function details(dag, offers, richt = {}) {
     const r = richtPrijs(x, richt);
     let prijs = aanb[0] ? aanbPrijs(aanb[0], x, r) : null;
     let bron = prijs != null ? 'aanb' : null;
-    if (prijs == null && r != null) { prijs = r; bron = 'richt'; }
+    // Gewone prijs (vaak huismerk) goedkoper dan de aanbieding? Dan die gebruiken.
+    if (r != null && (prijs == null || r <= prijs)) { prijs = r; bron = 'richt'; }
     if (prijs != null) prijs = Math.round(prijs * 100) / 100;
     return { naam: x.naam, hoeveel: x.hoeveel, aanb, prijs, bron };
   });

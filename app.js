@@ -1,7 +1,7 @@
 import { firebaseConfig } from './firebase-config.js';
 import { TYPES, maakWeek, wisselDag, details, maandagVan, isoWeek } from './menu.js';
 
-const VERSIE = '1.3';
+const VERSIE = '1.4';
 const WINKELS = ['Albert Heijn', 'Poiesz', 'Lidl', 'ALDI', 'Jumbo', 'Spar', 'Makro'];
 const STD_SIGNAAL = 'calvé pindakaas, leverpastei, de ruijter';
 // Afdelingen: categorie in aanbiedingen.json -> icoon en korte naam

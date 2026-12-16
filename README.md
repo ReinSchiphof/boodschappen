@@ -14,7 +14,8 @@ Gezamenlijke boodschappenlijst voor het gezin, met de aanbiedingen van deze week
 - **Weekmenu**: 7 avondmaaltijden voor 4 personen (1–2× pasta, 1–2× rijst/bami/wraps, de rest
   aardappelen met groente en vlees), gekozen op wat er in de aanbieding is. Met ↻ wissel je een dag,
   en met één tik staan de boodschappen voor een dag of de hele week op de lijst. Bij delen ziet het
-  hele gezin hetzelfde menu. De gerechten staan in `menu.js`.
+  hele gezin hetzelfde menu. Per dag en per week staat een geschatte prijs: de aanbiedingsprijs
+  waar die goedkoper is, anders de gewone prijs uit `data/richtprijzen.json`. De gerechten staan in `menu.js`.
 
 ## Hoe het werkt
 
