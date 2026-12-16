@@ -1,0 +1,17 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "gezinnen": {
+      "$code": {
+        ".read": "$code.length >= 10",
+        ".write": "$code.length >= 10",
+        "items": {
+          "$id": {
+            ".validate": "newData.hasChildren(['id', 'naam', 'ts']) && newData.child('naam').isString() && newData.child('naam').val().length <= 200"
+          }
+        }
+      }
+    }
+  }
+}

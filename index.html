@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Boodschappen</title>
+  <meta name="theme-color" content="#1f7a4d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Boodschappen">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1 id="titel">Boodschappen</h1>
+    <span id="sync" class="sync" title="Synchronisatie">●</span>
+  </header>
+
+  <main>
+    <!-- LIJST -->
+    <section id="tab-lijst" class="tab actief">
+      <div id="signaal-lijst"></div>
+      <form id="toevoegen" class="toevoegen" autocomplete="off">
+        <input id="nieuw-naam" type="text" placeholder="Wat moet er gehaald worden?" required>
+        <input id="nieuw-aantal" type="text" placeholder="Aantal" class="aantal">
+        <select id="nieuw-winkel" aria-label="Winkel"></select>
+        <button type="submit" class="knop-plus" aria-label="Toevoegen">+</button>
+      </form>
+      <div id="suggesties" class="suggesties"></div>
+      <div id="lijst"></div>
+      <div id="mandje"></div>
+    </section>
+
+    <!-- AANBIEDINGEN -->
+    <section id="tab-aanbiedingen" class="tab">
+      <div id="aanb-kop" class="aanb-kop"></div>
+      <div id="signaal-aanb"></div>
+      <input id="aanb-zoek" type="search" placeholder="Zoek in aanbiedingen (bv. gehakt, chips)">
+      <div id="aanb-winkels" class="chips"></div>
+      <div id="aanb-lijst"></div>
+    </section>
+
+    <!-- INSTELLINGEN -->
+    <section id="tab-instellingen" class="tab">
+      <div class="kaart">
+        <h2>Delen met het gezin</h2>
+        <p>Iedereen met deze link ziet en bewerkt dezelfde lijst.</p>
+        <p class="code">Gezinscode: <b id="code"></b></p>
+        <button id="deel" class="knop">Deel de link</button>
+        <p id="sync-uitleg" class="klein"></p>
+      </div>
+      <div class="kaart">
+        <h2>Jouw naam</h2>
+        <p class="klein">Zo zien de anderen wie iets op de lijst zette.</p>
+        <input id="naam" type="text" placeholder="bv. Rein">
+      </div>
+      <div class="kaart">
+        <h2>Altijd melden als in de aanbieding</h2>
+        <p class="klein">Steekwoorden, gescheiden door komma's.</p>
+        <input id="signaalwoorden" type="text">
+      </div>
+      <div class="kaart">
+        <h2>Andere gezinslijst openen</h2>
+        <p class="klein">Plak hier een gezinscode die je van iemand kreeg.</p>
+        <div class="rij"><input id="andere-code" type="text" placeholder="gezinscode"><button id="wissel" class="knop">Open</button></div>
+      </div>
+      <p class="klein centraal" id="versie"></p>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button data-tab="lijst" class="actief"><span>🛒</span>Lijst</button>
+    <button data-tab="aanbiedingen"><span>🏷️</span>Aanbiedingen</button>
+    <button data-tab="instellingen"><span>⚙️</span>Delen</button>
+  </nav>
+
+  <div id="melding" class="melding" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
